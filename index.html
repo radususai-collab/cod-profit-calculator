@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>COD Profit Calculator – break-even CPA for cash-on-delivery stores</title>
+  <meta name="description" content="Free calculator for cash-on-delivery e-commerce: see profit per order, break-even CPA and ROAS after refused parcels, courier costs and VAT.">
+  <meta property="og:title" content="COD Profit Calculator">
+  <meta property="og:description" content="Profit per order, break-even CPA and ROAS for cash-on-delivery stores, including refused parcels.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#0f172a">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <!-- Google Analytics (GA4). The ID is set in analytics.js -->
+  <script src="analytics.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-row">
+      <a class="brand" href="./">COD<span>Profit</span></a>
+      <nav aria-label="Main">
+        <a href="#calculator">Calculator</a>
+        <a href="#how">How it works</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero wrap">
+      <p class="eyebrow">For cash-on-delivery online stores</p>
+      <h1>Know your real profit per order before you scale ads.</h1>
+      <p class="lead">In cash-on-delivery e-commerce a big part of parcels is refused at the door. You still pay the courier, and the ad that brought the order is already spent. This calculator puts refusals, courier, VAT and ad cost into one number: what you actually keep per order, and the maximum CPA you can afford.</p>
+      <a class="btn" href="#calculator" data-track="hero_cta">Calculate my break-even CPA</a>
+    </section>
+
+    <section id="calculator" class="wrap calc" aria-labelledby="calc-title">
+      <h2 id="calc-title">Calculator</h2>
+      <form id="calc-form" class="grid" novalidate>
+        <fieldset>
+          <legend>Product</legend>
+          <label>Selling price (incl. VAT)<input name="price" type="number" step="0.01" min="0" inputmode="decimal" required></label>
+          <label>Shipping charged to customer<input name="shippingCharged" type="number" step="0.01" min="0" inputmode="decimal"></label>
+          <label>VAT %<input name="vat" type="number" step="0.1" min="0" inputmode="decimal"></label>
+          <label>Product cost per order (COGS)<input name="cogs" type="number" step="0.01" min="0" inputmode="decimal" required></label>
+        </fieldset>
+        <fieldset>
+          <legend>Delivery</legend>
+          <label>Courier cost per parcel<input name="courier" type="number" step="0.01" min="0" inputmode="decimal"></label>
+          <label>Packing / fulfillment per parcel<input name="fulfillment" type="number" step="0.01" min="0" inputmode="decimal"></label>
+          <label>Cash collection fee %<input name="codFee" type="number" step="0.1" min="0" inputmode="decimal"></label>
+          <label>Refused / not picked up %<input name="refusal" type="number" step="0.1" min="0" max="100" inputmode="decimal" required></label>
+          <label>Returned products damaged %<input name="damaged" type="number" step="0.1" min="0" max="100" inputmode="decimal"></label>
+        </fieldset>
+        <fieldset>
+          <legend>Ads</legend>
+          <label>Ad cost per order (CPA)<input name="cpa" type="number" step="0.01" min="0" inputmode="decimal" required></label>
+          <p class="hint">CPA = ad spend ÷ orders placed (not delivered).</p>
+          <div class="actions">
+            <button type="submit" class="btn" id="calc-btn">Calculate</button>
+            <button type="button" class="btn ghost" id="reset-btn">Reset</button>
+          </div>
+        </fieldset>
+      </form>
+
+      <div id="result" class="result" aria-live="polite" hidden>
+        <div class="verdict" id="verdict"></div>
+        <dl class="kpis">
+          <div><dt>Profit per order after ads</dt><dd id="r-profit"></dd></div>
+          <div><dt>Break-even CPA</dt><dd id="r-becpa"></dd></div>
+          <div><dt>Break-even ROAS</dt><dd id="r-beroas"></dd></div>
+          <div><dt>Your ROAS (on delivered cash)</dt><dd id="r-roas"></dd></div>
+          <div><dt>Profit before ads</dt><dd id="r-contrib"></dd></div>
+          <div><dt>Max refusal rate at this CPA</dt><dd id="r-maxref"></dd></div>
+        </dl>
+        <h3>Same product, different refusal rates</h3>
+        <div class="table-wrap">
+          <table id="scen">
+            <thead><tr><th>Refusal</th><th>Break-even CPA</th><th>Profit / order at your CPA</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn ghost" id="share-btn">Copy share link</button>
+          <button type="button" class="btn ghost" id="csv-btn">Download CSV</button>
+          <span id="toast" class="toast" role="status"></span>
+        </div>
+      </div>
+    </section>
+
+    <section id="how" class="wrap how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><strong>Net revenue.</strong> Cash collected on a delivered parcel, minus VAT and the cash collection fee.</li>
+        <li><strong>Refusals.</strong> Only delivered parcels bring money. Refused parcels come back, so you keep the product (except the damaged share), but the courier and packing are paid on every parcel.</li>
+        <li><strong>Profit before ads</strong> = delivered share × (net revenue − product cost) − courier − packing − damaged returns. This is also your <em>break-even CPA</em>.</li>
+        <li><strong>Profit after ads</strong> = profit before ads − CPA. If it is negative, the ad is losing money even if the dashboard ROAS looks fine.</li>
+      </ol>
+      <p class="note">All calculations run in your browser. Nothing you type is stored on a server.</p>
+    </section>
+
+    <section id="faq" class="wrap faq">
+      <h2>FAQ</h2>
+      <details><summary>Why not just use ROAS from the ads dashboard?</summary><p>Ad platforms count the order when it is placed. With cash on delivery, 25–50% of those orders may never be paid. Break-even ROAS here is based on cash that is actually collected.</p></details>
+      <details><summary>What refusal rate should I use?</summary><p>Use your own courier data for the last 2–4 weeks, per product if possible. Refusal rates can differ a lot between products.</p></details>
+      <details><summary>Does it include returns after delivery?</summary><p>No, only parcels refused at the door or not picked up. Add normal returns to the refusal rate if they matter for you.</p></details>
+    </section>
+  </main>
+
+  <footer class="wrap foot">
+    <p>Student project · Minor Digital Skills (Year 4) · <a href="https://github.com/" id="repo-link">Source code</a></p>
+  </footer>
+
+  <script src="calc.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>COD Profit Calculator – tests</title>
+<style>body{font:15px/1.5 system-ui,sans-serif;margin:24px}.ok{color:#15803d}.bad{color:#b91c1c}</style></head>
+<body>
+<h1>Calculation tests</h1>
+<p id="sum"></p>
+<ul id="out"></ul>
+<script src="calc.js"></script>
+<script>
+  const out = document.getElementById("out"); let pass = 0, fail = 0;
+  function eq(name, got, want, tol) {
+    const ok = Math.abs(got - want) <= (tol || 0.01);
+    ok ? pass++ : fail++;
+    const li = document.createElement("li"); li.className = ok ? "ok" : "bad";
+    li.textContent = (ok ? "PASS " : "FAIL ") + name + " → got " + got + ", expected " + want; out.appendChild(li);
+  }
+  const C = CodCalc;
+  // 1. No refusals, no VAT, no fees: profit = price - cogs - courier - fulfillment - cpa
+  let r = C.calculate({ price: 100, shippingCharged: 0, vat: 0, cogs: 20, courier: 15, fulfillment: 5, codFee: 0, refusal: 0, damaged: 0, cpa: 30 });
+  eq("simple profit", r.profitPerOrder, 30);
+  eq("simple break-even CPA", r.breakEvenCpa, 60);
+  eq("simple break-even ROAS", r.breakEvenRoas, 100 / 60);
+  // 2. 50% refusals: only half the parcels bring money, courier paid on all
+  r = C.calculate({ price: 100, shippingCharged: 0, vat: 0, cogs: 20, courier: 15, fulfillment: 5, codFee: 0, refusal: 50, damaged: 0, cpa: 30 });
+  eq("50% refusal contribution", r.contributionPerOrder, 0.5 * 80 - 20);
+  eq("50% refusal profit", r.profitPerOrder, -10);
+  // 3. VAT 21% on 121 -> 100 net
+  r = C.calculate({ price: 121, shippingCharged: 0, vat: 21, cogs: 0, courier: 0, fulfillment: 0, codFee: 0, refusal: 0, damaged: 0, cpa: 0 });
+  eq("VAT removed", r.netRevenue, 100);
+  // 4. Damaged returns cost product value
+  r = C.calculate({ price: 100, shippingCharged: 0, vat: 0, cogs: 20, courier: 0, fulfillment: 0, codFee: 0, refusal: 50, damaged: 10, cpa: 0 });
+  eq("damaged returns", r.contributionPerOrder, 0.5 * 80 - 0.5 * 0.1 * 20);
+  // 5. Max refusal: at that refusal rate profit must be ~0
+  const base = { price: 99.99, shippingCharged: 0, vat: 21, cogs: 22, courier: 15.4, fulfillment: 2.7, codFee: 1, refusal: 35, damaged: 2.5, cpa: 25 };
+  r = C.calculate(base);
+  const atMax = C.calculate(Object.assign({}, base, { refusal: r.maxRefusalForCpa }));
+  eq("profit is zero at max refusal", atMax.profitPerOrder, 0, 0.05);
+  // 6. Bad input falls back to defaults, refusal clamped
+  r = C.calculate({ price: "abc", refusal: 150 });
+  eq("invalid price uses default", r.input.price, C.DEFAULTS.price);
+  eq("refusal clamped to 100", r.input.refusal, 100);
+  // 7. Scenarios: higher refusal never gives a higher break-even CPA
+  const s = C.scenarios(base);
+  eq("scenarios are monotonic", s.every((x, i) => i === 0 || x.breakEvenCpa <= s[i - 1].breakEvenCpa) ? 1 : 0, 1);
+  document.getElementById("sum").innerHTML = "<strong class='" + (fail ? "bad" : "ok") + "'>" + pass + " passed, " + fail + " failed</strong>";
+  document.title = (fail ? "FAIL " : "PASS ") + document.title;
+</script>
+</body>
+</html>
