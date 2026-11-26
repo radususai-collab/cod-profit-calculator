@@ -1,7 +1,7 @@
 // Google Analytics 4. Replace the ID below with the property's Measurement ID.
 (function () {
-  var GA_ID = "G-XXXXXXXXXX";
-  if (!/^G-[A-Z0-9]{6,}$/.test(GA_ID) || GA_ID === "G-XXXXXXXXXX") return;
+  var GA_ID = "G-SB1SFVRZD5";
+  if (!/^G-[A-Z0-9]{6,}$/.test(GA_ID)) return;
   var s = document.createElement("script");
   s.async = true;
   s.src = "https://www.googletagmanager.com/gtag/js?id=" + GA_ID;
